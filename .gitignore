@@ -1,0 +1,9 @@
+node_modules
+pnpm-lock.yaml
+dist
+.env
+.env.local
+.vscode
+coverage
+.DS_Store
+*.log

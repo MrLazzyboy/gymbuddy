@@ -1,0 +1,284 @@
+openapi: 3.0.3
+info:
+  title: GymBuddy API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+  /auth/telegram/validate:
+    post:
+      summary: Validate Telegram init data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                initData:
+                  type: string
+              required:
+                - initData
+      responses:
+        '200':
+          description: Auth token
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: Invalid init data
+  /me:
+    get:
+      summary: Current user profile
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+  /exercises:
+    get:
+      summary: List exercises
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: mine
+          schema:
+            type: string
+            enum: ['0', '1']
+        - in: query
+          name: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Exercises
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Exercise'
+    post:
+      summary: Create custom exercise
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExerciseInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Exercise'
+  /workouts:
+    get:
+      summary: List workouts
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: from
+          schema:
+            type: string
+        - in: query
+          name: to
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Workouts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Workout'
+    post:
+      summary: Create or update workout
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkoutInput'
+      responses:
+        '200':
+          description: Updated workout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        '201':
+          description: Created workout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+  /workouts/{id}/sets:
+    patch:
+      summary: Modify workout sets
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetOperations'
+      responses:
+        '200':
+          description: Updated workout
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        telegramId:
+          type: integer
+        firstName:
+          type: string
+        lastName:
+          type: string
+        username:
+          type: string
+    Exercise:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        bodyPart:
+          type: string
+        type:
+          type: string
+        isPublic:
+          type: boolean
+    ExerciseInput:
+      type: object
+      required:
+        - name
+        - bodyPart
+        - type
+      properties:
+        name:
+          type: string
+        bodyPart:
+          type: string
+        type:
+          type: string
+        aliases:
+          type: array
+          items:
+            type: string
+    SetEntry:
+      type: object
+      properties:
+        weight:
+          type: number
+          nullable: true
+        reps:
+          type: integer
+        repsMax:
+          type: integer
+        rpe:
+          type: number
+          nullable: true
+        warmup:
+          type: boolean
+        isBodyweight:
+          type: boolean
+        note:
+          type: string
+    WorkoutItem:
+      type: object
+      properties:
+        exerciseId:
+          type: string
+        exerciseName:
+          type: string
+        sets:
+          type: array
+          items:
+            $ref: '#/components/schemas/SetEntry'
+        notes:
+          type: string
+        volume:
+          type: number
+        estimated1RM:
+          type: number
+    Workout:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        date:
+          type: string
+        status:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkoutItem'
+    WorkoutInput:
+      allOf:
+        - $ref: '#/components/schemas/Workout'
+    SetOperations:
+      type: object
+      properties:
+        operations:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+                enum: [add, update, remove]
+              exerciseId:
+                type: string
+              setIndex:
+                type: integer
+              set:
+                $ref: '#/components/schemas/SetEntry'
