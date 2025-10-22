@@ -75,5 +75,9 @@ const WorkoutSchema = new Schema<WorkoutDocument>(
 );
 
 WorkoutSchema.index({ userId: 1, date: 1 }, { unique: true });
+WorkoutSchema.index({ userId: 1, createdAt: -1 });
+WorkoutSchema.index({ date: -1 });
+WorkoutSchema.index({ status: 1 });
+WorkoutSchema.index({ 'items.exerciseId': 1 });
 
 export const WorkoutModel = model<WorkoutDocument>('Workout', WorkoutSchema);

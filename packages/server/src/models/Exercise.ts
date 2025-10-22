@@ -36,5 +36,10 @@ const ExerciseSchema = new Schema<ExerciseDocument>(
 );
 
 ExerciseSchema.index({ name: 1, userId: 1 }, { unique: true });
+ExerciseSchema.index({ bodyPart: 1 });
+ExerciseSchema.index({ type: 1 });
+ExerciseSchema.index({ isPublic: 1 });
+ExerciseSchema.index({ userId: 1 });
+ExerciseSchema.index({ createdAt: -1 });
 
 export const ExerciseModel = model<ExerciseDocument>('Exercise', ExerciseSchema);

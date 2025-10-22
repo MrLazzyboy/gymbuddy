@@ -34,4 +34,9 @@ const UserSchema = new Schema<UserDocument>(
   },
 );
 
+// Индексы для оптимизации запросов
+UserSchema.index({ telegramId: 1 });
+UserSchema.index({ username: 1 });
+UserSchema.index({ createdAt: -1 });
+
 export const UserModel = model<UserDocument>('User', UserSchema);
