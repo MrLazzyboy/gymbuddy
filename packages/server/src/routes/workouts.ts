@@ -26,7 +26,7 @@ const workoutItemSchema = z.object({
 
 const workoutSchema = z.object({
   id: z.string().optional(),
-  date: z.string(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Дата должна быть в формате YYYY-MM-DD'),
   status: z.enum(['draft', 'done']).default('draft'),
   items: z.array(workoutItemSchema),
 });
@@ -158,7 +158,7 @@ router.patch('/:id/sets', authenticate, async (req: AuthenticatedRequest, res) =
           notes: undefined,
           sets: [operation.set],
         });
-        workout.items.push(newItem as never);
+        workout.items.push(newItem);
       }
       continue;
     }
@@ -178,7 +178,7 @@ router.patch('/:id/sets', authenticate, async (req: AuthenticatedRequest, res) =
       }
     }
 
-    syncItem(item as unknown as WorkoutItem, {
+    syncItem(item, {
       exerciseId: item.exerciseId,
       exerciseName: item.exerciseName,
       notes: item.notes,
